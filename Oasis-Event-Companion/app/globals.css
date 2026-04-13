@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Oasis Earth Palette (Light Mode Base) */
+    --bg: 47 24% 96%;
+    --surface: 43 19% 91%;
+    --primary: 180 78% 24%;
+    --primary-foreground: 47 24% 96%;
+    --accent: 180 78% 24%;
+    --accent-foreground: 47 24% 96%;
+    --warning: 37 71% 41%;
+    --danger: 11 54% 43%;
+    --success: 98 28% 39%;
+    --attention: 37 71% 41%;
+    --foreground: 36 10% 13%;
+    --muted: 38 6% 41%;
+    --border: 43 19% 80%;
+
+    --radius: 0.75rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-[var(--border)] border-opacity-50;
+  }
+  body {
+    background-color: hsl(var(--bg));
+    color: hsl(var(--foreground));
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+@layer utilities {
+  .glass-card {
+    /* Updated for Earth aesthetic: Warm light gradient with subtle depth */
+    @apply bg-gradient-to-br from-[#ECE8E1] to-[#F7F6F2] border border-[#dcd6cc] backdrop-blur-md shadow-sm;
+  }
+  
+  .teal-glow {
+    /* Refined for light mode: tighter, more focused teal glow */
+    @apply shadow-[0_2px_10px_rgba(13,107,107,0.2)];
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}

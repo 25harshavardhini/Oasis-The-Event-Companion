@@ -1,0 +1,607 @@
+# Oasis Event Companion Backend Implementation Plan
+
+## Role definition
+Act as a **Senior Backend Engineer specializing in high-performance, distributed systems for large-scale public events and sporting venues**. The objective is to define an implementation-ready backend plan for **Oasis Event Companion**, a real-time venue intelligence platform that reduces congestion, lowers waiting times, improves coordination, and supports verified attendee guidance.[file:118][file:119]
+
+## Project context
+### Project
+**Physical Event Experience Enhancer / Oasis Event Companion** is a venue-agnostic platform for stadiums, arenas, festivals, and convention spaces that helps attendees move smarter, wait less, and receive accurate real-time updates.[file:118]
+
+### Product goals
+The backend must support:
+- real-time crowd movement management,
+- wait-time prediction for gates and amenities,
+- live coordination for staff and operators,
+- route and gate recommendations,
+- grounded AI concierge answers backed by approved venue data, and
+- highly available, secure APIs for attendee, staff, and operations clients.[file:118][file:119]
+
+### Key domain capabilities from the PRD
+- Crowd density normalization using people count divided by zone area, with red escalation above 4 persons per square meter.[file:118]
+- Historical-baseline plus live-decay wait-time prediction for cold-start handling.[file:118]
+- Recommendation logic that prioritizes safety over speed and prevents queue oscillation.[file:118]
+- RAG-grounded AI concierge restricted to approved live venue records.[file:118]
+- Real-time notifications, staff coordination, and operator override controls.[file:118]
+
+## Planning assumptions
+This backend plan selects the following implementation path from the template so the plan is concrete and production-ready:
+
+- **Language/Framework:** Node.js with TypeScript and Fastify
+- **Architecture:** Clean Architecture with Domain-Driven Design (DDD)
+- **Primary Database:** Cloud-hosted PostgreSQL (Neon) with Prisma ORM. 
+- **AI Engine:** Groq (Llama-3.3-70b) for ultra-fast RAG inference.
+- **Validation:** Zod
+- **Auth:** Skipped/Bypassed for hackathon velocity (Using simulated headers for roles)
+- **Observability:** Structured JSON logging, metrics, tracing, and external dependency latency logs
+
+## Why this stack fits the product
+PostgreSQL with PostGIS fits the venue model because zones, corridors, gates, and amenities have spatial meaning and must support distance-aware queries, routing context, and zone-based alerting.[file:118] Redis fits the live system because gate states, queue summaries, active alerts, and socket fan-out need low-latency access beyond the primary database.[file:118][file:119]
+
+## Primary backend scope
+The first backend milestone should support the same attendee and operations flows defined in the product and front-end plans:[file:118][file:119]
+- dashboard payload delivery,
+- gate and venue status retrieval,
+- live queue monitoring,
+- venue alert publishing,
+- grounded AI concierge retrieval,
+- staff incident updates,
+- real-time push to attendee and operations clients.
+
+## Critical production upgrades
+The backend plan is updated with four additional production-hardening changes: request-collapsing to absorb thundering-herd traffic, lightweight WebSocket signaling instead of full dashboard payload pushes, PostGIS BBOX acceleration plus clustering maintenance, and multi-rail AI concierge guardrails with both input and output verification.[file:118]
+These changes are especially aligned with the PRD’s requirements for high availability, low latency during surge windows, safety-first routing, operator overrides, and grounded AI behavior under live venue conditions.[file:118]
+
+## Specific API integration task selected
+For this backend plan, the concrete feature focus is:
+
+**Live crowd density ingestion and concession/gate queue monitoring service**
+
+This is the best anchor service because it powers gate recommendations, queue estimates, heatmaps, notifications, and the confidence states exposed in the front end.[file:118][file:119]
+
+## System architecture
+
+## High-level services
+### 1. API Gateway / BFF layer
+Serves REST APIs to attendee, staff, and operator clients, validates JWTs, enforces RBAC, and exposes OpenAPI docs. It also owns request collapsing for high-fan-in read endpoints such as `/v1/attendee/dashboard` and `/v1/alerts` so that a surge of identical requests for the same venue and view can be coalesced into a single upstream computation.
+
+### Request collapsing strategy
+- Collapse identical cacheable GET requests by composite key such as `venueId + endpoint + roleScope + locale`.
+- Use a short coalescing window, for example 25–50ms, to merge simultaneous bursts during goals, intervals, or gate closures.
+- Return the same promise result to all waiting callers and preserve request-specific tracing metadata.
+- Prefer cached read models first, then single-flight DB reads, then background refresh.
+- Exclude personalized or mutation endpoints from collapsing.
+
+### 2. Venue Intelligence Service
+Owns crowd density normalization, queue prediction inputs, confidence scoring, and recommendation-oriented derived state.[file:118]
+
+### 3. Real-Time Events Service
+Publishes WebSocket updates for alerts, queue changes, gate status, and dashboard refresh events needed by the front end.[file:119]
+
+### WebSocket optimization strategy
+Instead of broadcasting full dashboard JSON blobs over WebSockets, publish lightweight invalidation or hint events such as `{ "update": "queue", "zoneId": "B4" }` so clients can selectively refresh a single React Query key or update a local slice.[file:119]
+This reduces bandwidth during surge conditions, keeps socket fan-out cheaper, and aligns better with the front-end component model built around modular data views rather than a monolithic dashboard payload.[file:119]
+
+### 4. Operations Service
+Handles incident creation, task assignments, route restrictions, gate closures, operator overrides, and audit logs.[file:118]
+
+### 5. AI Concierge Retrieval Service
+Fetches verified venue records for the RAG layer and enforces policy restrictions such as never recommending closed gates.[file:118]
+
+### 6. External Sensor Integration Service
+Consumes IoT crowd sensor, CCTV analytics, POS throughput, and turnstile scan feeds with circuit breaker protection and latency logging.[file:118]
+
+### 7. Confidence & Freshness Worker Service
+Runs scheduled BullMQ jobs that precompute confidence scores, freshness status, and degraded-mode flags for zones, gates, and service points every 60 seconds, then stores those pre-baked values in Redis for sub-100ms dashboard reads.[file:118]
+
+## Clean Architecture layout
+```txt
+src/
+  modules/
+    venue-intelligence/
+      domain/
+      application/
+      infrastructure/
+      presentation/
+    queue-monitoring/
+      domain/
+      application/
+      infrastructure/
+      presentation/
+    alerts/
+    concierge/
+    operations/
+    websocket/
+  shared/
+    kernel/
+    errors/
+    logging/
+    security/
+    db/
+    cache/
+    messaging/
+```
+
+### Domain layer
+Contains entities such as `Venue`, `Zone`, `Gate`, `Amenity`, `QueueSnapshot`, `DensitySnapshot`, `Alert`, `StaffTask`, and `OperatorOverride`.
+
+### Application layer
+Contains use cases such as:
+- `IngestSensorSnapshot`
+- `ComputeDensityScore`
+- `UpdateQueueEstimate`
+- `PublishVenueAlert`
+- `GetAttendeeDashboard`
+- `GetNearbyQueueOptions`
+- `SearchConciergeKnowledge`
+- `CloseGate`
+- `ApplyOperatorOverride`
+
+### Infrastructure layer
+Contains PostgreSQL repositories, Redis cache adapters, WebSocket publishers, external API clients, metrics emitters, job processors, and gateway middleware such as request collapser and response freshness adapters.
+
+### Presentation layer
+Contains Fastify route handlers, DTO mapping, Zod validation, and response serializers.
+
+## Core backend responsibilities by domain
+
+## Crowd density service
+### Purpose
+Convert raw sensor or manual observations into normalized crowd intelligence used by heatmaps, routing, and alerts.[file:118]
+
+### Spatial performance upgrades
+- Maintain a simplified `zone_bbox` geometry or box column for every venue zone using a database trigger so peak-time lookups can use fast bounding-box filtering before any full polygon checks.
+- Prefer BBOX-first candidate selection for high-frequency zone association when ingesting density or movement snapshots.
+- Run a nightly maintenance job to `CLUSTER` high-write spatial snapshot tables on the primary geometry index to keep locality and lookup performance healthy under sustained ingest.
+- Rebuild or reindex spatial indexes during low-traffic windows if fragmentation crosses threshold.
+
+### Required logic
+- Store raw headcount and zone area.
+- Compute density using: `density = peopleCount / zoneAreaSqM`.[file:118]
+- Classify density bands:
+  - `low`
+  - `moderate`
+  - `high`
+  - `critical`
+- Trigger red-zone escalation when density exceeds 4 persons per square meter.[file:118]
+- Attach confidence metadata based on source quality and freshness.
+
+### Domain model sketch
+```ts
+interface DensitySnapshot {
+  venueId: string
+  zoneId: string
+  observedAt: string
+  peopleCount: number
+  zoneAreaSqM: number
+  densityScore: number
+  densityBand: 'low' | 'moderate' | 'high' | 'critical'
+  source: 'iot' | 'cv' | 'turnstile' | 'wifi' | 'staff'
+  confidence: number
+  bboxMatched: boolean
+}
+```
+
+## Queue monitoring service
+### Purpose
+Estimate current and short-term waits for entry gates and amenities, including cold-start behavior.[file:118]
+
+### Required logic
+- Build a **historical baseline** by venue, event type, service point, and time window.[file:118]
+- Blend baseline with live throughput, density, and user/staff reports.[file:118]
+- Decay baseline weight until live signals contribute around 90% of final weight.[file:118]
+- Produce explicit confidence labels: `historical`, `blended`, `live`, matching the front-end contract.[file:118][file:119]
+- Prevent recommendation oscillation by modeling redirected demand, not just current shortest line.[file:118]
+- Do not compute confidence decay synchronously inside attendee API requests; instead precompute confidence and freshness using recurring BullMQ jobs and cache the result in Redis for hot reads.
+
+### Queue prediction inputs
+- POS transactions per minute
+- Turnstile throughput per lane
+- Gate scan rate
+- Nearby density score
+- Manual steward reports
+- User-reported waits
+- Event phase markers such as pre-start, halftime, interval, or exit surge
+
+## Alerting and intervention service
+### Purpose
+Transform intelligence into operationally meaningful notifications for attendees, staff, and operators.[file:118][file:119]
+
+### Surge protection design
+When a major event causes a thundering herd, use request collapsing on read endpoints plus light-signal WebSocket hints so that clients do not all force a full recomposition of the same dashboard response simultaneously. This supports the PRD requirement for graceful performance during rapid surges and live operational changes.[file:118]
+
+### Required logic
+- Raise congestion alerts when density bands cross configured thresholds.[file:118]
+- Raise wait alerts when queues exceed tolerances by service type.
+- Support operator-targeted and attendee-targeted audiences.
+- Respect severity tiers: `info`, `actionable`, `critical`.
+- Publish WebSocket events for real-time front-end updates.[file:119]
+- Retain audit logs for all published alerts and overrides.[file:118]
+
+## AI concierge retrieval service
+### Purpose
+Serve verified venue knowledge to the LLM orchestration layer while enforcing grounding rules.[file:118]
+
+### Multi-rail guardrail model
+The concierge must use both **input rails** and **output rails** because the venue domain is safety-sensitive and the PRD explicitly requires deterministic prevention of unsafe recommendations, especially for closed gates and missing facilities.[file:118]
+
+### Required logic
+- Retrieve only from approved knowledge sources such as gates, amenities, schedules, route constraints, and operational status.[file:118]
+- Exclude facilities marked unavailable or closed.[file:118]
+- Return deterministic policy flags for routing-sensitive answers.
+- Distinguish retrieval failure from “not found” and from “policy blocked.”
+- Log failed retrieval cases for data stewardship.[file:118]
+- Run an input pre-processor using Zod and policy rules to block prompt injection, instruction override attempts, and clearly off-topic requests before they reach the LLM.
+- Run an execution-rail fact-check against live Redis or current operational read models before returning the answer to the attendee. If the answer references a gate, route, or facility whose live state no longer satisfies the answer, block or rewrite the response with a deterministic fallback.
+
+## Recommended API surface
+
+## Public attendee APIs
+### `GET /v1/attendee/dashboard`
+Returns the attendee dashboard payload needed by `app/(attendee)/dashboard/page.tsx`, including venue summary, gate recommendation, density cards, queue summaries, amenities, alerts, and confidence metadata.[file:119]
+
+### `GET /v1/gates/recommendations`
+Returns current gate recommendations, reasons, wait estimates, and whether each gate is open, restricted, or closed.[file:118]
+
+### `GET /v1/queues/nearby`
+Returns nearby service points with wait estimates, confidence labels, and accessibility tags aligned to `QueueOption` in the front-end plan.[file:119]
+
+### `GET /v1/alerts`
+Returns active alerts with severity, audience, start time, expiry, and actionable text.[file:119]
+
+### `POST /v1/concierge/query`
+Accepts attendee questions and returns grounded response content, citations to internal records, and policy metadata explaining whether the answer was verified.[file:118][file:119]
+
+## Operations and staff APIs
+### `POST /v1/operations/incidents`
+Create an incident such as overcrowding, blocked path, medical event, or sensor outage.[file:118]
+
+### `PATCH /v1/operations/gates/:gateId/state`
+Open, restrict, or close a gate, with reason codes and operator audit metadata.[file:118]
+
+### `POST /v1/operations/overrides`
+Create operator override directives that supersede automated recommendations during safety-critical conditions.[file:118]
+
+### `POST /v1/staff/tasks`
+Assign or escalate ground tasks to stewards and response teams.[file:118]
+
+## Sensor ingestion APIs
+### `POST /v1/internal/sensors/crowd-snapshots`
+Ingest zone-level people counts from internal or third-party sensor providers. Use BBOX-first spatial association during ingest before escalating to full polygon resolution for ambiguous matches.
+
+### `POST /v1/internal/sensors/queue-throughput`
+Ingest throughput and queue telemetry from POS, turnstiles, and counters.
+
+## Real-time event contracts
+### WebSocket channels
+- `venue:{venueId}:dashboard`
+- `venue:{venueId}:alerts`
+- `venue:{venueId}:gates`
+- `venue:{venueId}:queues`
+- `ops:{venueId}:incidents`
+- `staff:{staffId}:tasks`
+
+### Event types
+- `density.updated`
+- `queue.updated`
+- `gate.recommended`
+- `gate.closed`
+- `alert.created`
+- `alert.expired`
+- `task.assigned`
+- `override.applied`
+- `dashboard.invalidate`
+
+### Delivery design
+- Use Redis pub/sub or streams for multi-instance fan-out.
+- Prefer light-signal or invalidation payloads over full dashboard documents except for rare bootstrap or operator-specific streams.
+- Make WebSocket payloads idempotent with `eventId` and `version`.
+- Include `occurredAt`, `effectiveUntil`, and `confidence` metadata.
+- Provide a REST fallback for clients reconnecting after packet loss.
+
+## Database design
+
+## PostgreSQL + PostGIS entities
+### Core tables
+- `venues`
+- `venue_zones`
+- `gates`
+- `amenities`
+- `paths`
+- `events`
+- `tickets` (if integrated)
+- `density_snapshots`
+- `queue_snapshots`
+- `alerts`
+- `incidents`
+- `staff_tasks`
+- `operator_overrides`
+- `concierge_knowledge_sources`
+- `audit_logs`
+
+### PostGIS usage
+Use geometry columns for:
+- zone polygons,
+- zone bounding boxes,
+- gate coordinates,
+- amenity coordinates,
+- route corridor polylines.
+
+This supports nearest-amenity lookup, zone containment checks, BBOX-first matching, and proximity-aware recommendation precomputation.[file:118]
+
+### Spatial indexing and maintenance
+- Maintain a dedicated bounding-box column on `venue_zones`, refreshed by trigger when source geometry changes.
+- Use GIST indexes for authoritative geometry and a lightweight path for BBOX filtering.
+- Run nightly `CLUSTER density_snapshots USING density_snapshots_geom_idx` or the chosen locality-preserving index to keep frequent spatial reads fast.
+- Monitor bloat and fragmentation on hot spatial tables as part of scheduled database maintenance.
+
+## Redis usage
+- Live dashboard cache
+- Queue hot-state cache
+- Pre-baked confidence and freshness state cache
+- Presence/session registry for sockets
+- Pub/sub for update fan-out
+- Rate limiting buckets
+- Short-lived concierge response cache for repeated questions
+- Live execution-rail validation source for gate, queue, and amenity state
+
+## Validation and contracts
+### Zod schemas to define
+- `DensitySnapshotIngestSchema`
+- `QueueTelemetryIngestSchema`
+- `GateRecommendationResponseSchema`
+- `AttendeeDashboardResponseSchema`
+- `VenueAlertSchema`
+- `ConciergeQuerySchema`
+- `ConciergeResponseSchema`
+- `OperatorOverrideSchema`
+- `IncidentCreateSchema`
+
+### Contract rule
+All inbound and outbound payloads should be validated at service edges so the back end matches the front-end expectations for confidence labels, queue option shapes, and verified concierge responses.[file:119]
+
+## Security architecture
+
+## Authentication & RBAC (Hackathon Exemption)
+Due to extreme time constraints, complex JWT issuance and RBAC enforcement logic have been stripped from the critical path.
+- The system will trust a simple `X-User-Role` header (e.g., `attendee`, `operator`) for downstream logical branches.
+- Production-grade security is deferred.
+
+## Additional controls
+- Rate limit public concierge and dashboard endpoints.
+- Use signed service credentials for sensor ingestion.
+- Encrypt sensitive audit and identity fields at rest where needed.
+- Apply row-level tenant scoping if venues are multi-tenant.
+- Ensure immutable write paths for safety-critical audit records such as operator overrides.
+
+## Error handling standards
+### Error model
+Implement typed domain and infrastructure errors:
+- `ValidationError`
+- `AuthenticationError`
+- `AuthorizationError`
+- `NotFoundError`
+- `ConflictError`
+- `ExternalDependencyError`
+- `CircuitOpenError`
+- `StaleDataError`
+- `PolicyBlockedError`
+- `OperatorOverrideActiveError`
+
+### API response format
+```json
+{
+  "error": {
+    "code": "POLICY_BLOCKED",
+    "message": "Gate recommendation blocked because gate is closed.",
+    "requestId": "req_123",
+    "details": {}
+  }
+}
+```
+
+### Middleware expectations
+- Global Fastify error handler
+- Request ID propagation
+- Error-to-HTTP mapping
+- Safe production redaction for internal details
+
+## Immutable operator-override audit design
+Every manual gate closure, route restriction, or emergency override must be written to an immutable `audit_logs` table with `operatorId`, `venueId`, `reasonCode`, `actionType`, `occurredAt`, and a serialized `venueStateSnapshot` so the system retains a black-box record for liability review and safety investigations.[file:118]
+The write path should be append-only, forbid in-place updates except retention controls, and support correlated trace and request IDs so investigators can reconstruct exactly what the system knew when the override happened.
+
+## Structured logging and observability
+### Logging
+Emit JSON logs with:
+- `timestamp`
+- `level`
+- `message`
+- `service`
+- `env`
+- `requestId`
+- `traceId`
+- `userId` or `serviceId`
+- `venueId`
+- `latencyMs`
+- `externalDependency`
+- `statusCode`
+
+### Metrics
+Track:
+- dashboard endpoint latency
+- request-collapser hit rate and collapse fan-in
+- sensor ingestion throughput
+- density computation lag
+- queue update freshness
+- confidence recompute lag
+- WebSocket connected clients
+- alert delivery success rate
+- concierge retrieval hit rate
+- input-rail block count
+- output-rail rewrite or block count
+- external API latency percentiles
+- circuit breaker open counts
+
+### Tracing
+Use OpenTelemetry across API, queue workers, DB, Redis, and external sensor clients so cross-service delay is visible during peak event traffic.
+
+## External API integration plan
+
+## Third-party/internal dependency selected
+**IoT Crowd Sensor Service** for zone-level people counts and movement telemetry.
+
+### Client design requirements
+- Use a dedicated integration adapter in infrastructure.
+- Set strict connect and read timeouts.
+- Emit latency metrics and structured dependency logs for every call.
+- Retry only idempotent reads with jittered backoff.
+- Use bulk fetch endpoints where possible to avoid chatty polling.
+- Tag each ingest batch with source freshness so downstream confidence workers can degrade stale zones automatically.
+
+### Circuit breaker pattern
+The external sensor client must implement:
+- closed state for normal operation,
+- open state after repeated threshold failures,
+- half-open probes after cooldown.
+
+When the breaker is open:
+- return degraded data status,
+- fall back to alternate sources such as ticket scans, staff updates, or last-known readings,[file:118]
+- emit an `integration.degraded` event,
+- surface reduced confidence in downstream intelligence.[file:118]
+
+### Latency logging example
+```json
+{
+  "message": "external_api_call",
+  "externalDependency": "iot-crowd-sensor-service",
+  "operation": "fetchZoneSnapshot",
+  "latencyMs": 184,
+  "status": "success",
+  "requestId": "req_123"
+}
+```
+
+## Performance and scale plan
+### Performance targets
+- P95 attendee dashboard API latency under 100ms from cache-backed hot path after confidence precomputation and request collapsing.
+- P95 queue lookup latency under 150ms for nearby query.
+- Sensor ingestion write acknowledgment under 100ms for normal load.
+- WebSocket propagation under 1 second for critical alerts.
+
+### Scale strategy
+- Horizontal scale stateless API pods.
+- Partition high-volume snapshots by venue and time.
+- Use Redis caching for latest per-zone and per-service-point state.
+- Use request collapsing in the gateway for high-cardinality read bursts.
+- Use background jobs for aggregation, smoothing, replay generation, baseline recomputation, and confidence decay refresh.
+- Precompute venue-specific read models for dashboard APIs.
+
+### Avoiding N+1 queries
+- Use explicit joins or batched loaders for gates, amenities, zones, and alerts.
+- Store denormalized read models for dashboard composition.
+- Avoid per-card DB queries from handler logic.
+
+## Backend-to-frontend alignment
+The backend must directly support the front-end files and contracts already planned.[file:119]
+
+### Required response characteristics
+- Dashboard payload must include `confidence`, `updatedAt`, and recommendation reasoning for `venue-status-shell.tsx`.[file:119]
+- Queue endpoints must match `QueueOption` semantics for `queue-comparison-sheet.tsx`.[file:119]
+- Concierge responses must expose verified/not-verified states used by `ai-concierge-panel.tsx`.[file:119]
+- Alert payloads must support severity-specific rendering and live-region behavior in `live-notification-stack.tsx`.[file:119]
+
+## Suggested production-ready file targets
+If the next step is code generation, these are the highest-value backend files to implement first:
+
+1. `src/modules/venue-intelligence/presentation/http/get-attendee-dashboard.controller.ts`
+2. `src/shared/infrastructure/middleware/request-collapser.ts`
+3. `src/modules/queue-monitoring/presentation/http/get-nearby-queues.controller.ts`
+4. `src/modules/venue-intelligence/application/use-cases/compute-density-score.use-case.ts`
+5. `src/modules/integrations/infrastructure/iot-crowd-sensor.client.ts`
+6. `src/modules/websocket/application/publish-venue-update.service.ts`
+7. `src/modules/concierge/presentation/http/post-concierge-query.controller.ts`
+8. `src/modules/confidence/application/jobs/recompute-confidence.job.ts`
+9. `src/modules/operations/infrastructure/repositories/immutable-audit-log.repository.ts`
+
+## Recommended first files to implement
+Start with these two files in parallel:
+
+**`src/shared/infrastructure/middleware/request-collapser.ts`**
+
+This middleware is the primary protection against halftime-rush read storms because it prevents identical dashboard or alerts requests from stampeding PostgreSQL during peak moments.
+
+**`src/modules/venue-intelligence/presentation/http/get-attendee-dashboard.controller.ts`**
+
+This controller remains the most important product-facing endpoint because it unifies the venue intelligence, queue summaries, alerts, recommendation logic, and confidence metadata into the single payload the front end needs first.[file:118][file:119]
+
+## Delivery phases
+### Phase 1: Platform foundation
+- Fastify bootstrap
+- Config management
+- Cloud PostgreSQL/PostGIS setup via Docker hybrid
+- Redis integration
+- Simulated Role Auth middleware
+- OpenAPI generation
+- Global error and logging middleware
+- Request-collapser middleware
+- Immutable audit log schema
+
+### Phase 2: Read models and core APIs
+- Attendee dashboard API
+- Gates recommendation API
+- Nearby queues API
+- Alerts API
+- Initial WebSocket channels
+
+### Phase 3: Intelligence ingestion
+- Crowd snapshot ingest API
+- Queue telemetry ingest API
+- Density computation pipeline
+- Baseline + decay queue predictor
+- Alert threshold evaluator
+- BBOX trigger and spatial maintenance jobs
+- Confidence decay BullMQ workers
+
+### Phase 4: Operations and intervention
+- Incident APIs
+- Gate state control
+- Operator overrides
+- Staff task workflows
+- Audit logs
+
+### Phase 5: Concierge and resilience
+- Retrieval service
+- Input-rail prompt guard
+- Output-rail execution fact-check
+- Policy-guarded concierge endpoint
+- Circuit breaker integration
+- Degraded-mode fallbacks
+- End-to-end observability
+
+## Acceptance criteria
+### Functional
+- Backend exposes live venue, gate, queue, and alert APIs needed by the attendee dashboard.[file:119]
+- Backend ingests crowd telemetry and computes density scores using area-normalized logic.[file:118]
+- Queue predictions support cold start via historical baseline and decay blending.[file:118]
+- Concierge retrieval never recommends closed or unverified venue entities.[file:118]
+
+### Security
+- Simulated auth (`X-User-Role`) prevents operators from accessing critical mutations without the right header, demonstrating intent without JWT complexity.
+- All sensitive mutations are audited.
+- Operator override records are written to immutable audit storage with reason code and venue snapshot for black-box reconstruction.
+- Public endpoints are rate-limited.
+
+### Reliability
+- External dependency failures degrade gracefully with confidence reduction.[file:118]
+- Critical alerts still propagate in near real time under degraded sensor conditions.[file:118]
+- Stale data is detectable through timestamps and freshness metadata.[file:118][file:119]
+- Confidence decay and freshness evaluation are precomputed in background workers rather than added to request-path latency.
+
+### Performance
+- No N+1 query patterns in dashboard composition.
+- Hot-path reads are cache-backed.
+- Request collapsing protects primary read endpoints during thundering-herd bursts.
+- WebSocket fan-out supports multi-instance deployment using light-signal payloads.
+
+## Next recommended artifact
+The best next artifact is an actual production-ready backend file in Node.js + TypeScript + Fastify, starting with `request-collapser.ts` and `get-attendee-dashboard.controller.ts`, because together they establish the system’s peak-load survival path and the primary API contract for the front end.

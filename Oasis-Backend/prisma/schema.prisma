@@ -1,0 +1,73 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Venue {
+  id        String   @id @default(uuid())
+  name      String
+  phase     String   @default("PRE_EVENT")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  zones     Zone[]
+  gates     Gate[]
+  queues    Queue[]
+  alerts    Alert[]
+}
+
+model Zone {
+  id           String   @id @default(uuid())
+  venueId      String
+  name         String
+  areaSqM      Float
+  peopleCount  Int      @default(0)
+  densityScore Float    @default(0.0)
+  densityBand  String   @default("low") // low, moderate, high, critical
+  updatedAt    DateTime @default(now())
+
+  venue        Venue    @relation(fields: [venueId], references: [id])
+}
+
+model Gate {
+  id               String   @id @default(uuid())
+  venueId          String
+  name             String
+  status           String   @default("open") // open, restricted, closed
+  estimatedWaitMin Int      @default(0)
+  distanceMeters   Int      @default(0)
+  updatedAt        DateTime @default(now())
+
+  venue            Venue    @relation(fields: [venueId], references: [id])
+}
+
+model Queue {
+  id               String   @id @default(uuid())
+  venueId          String
+  name             String
+  category         String   // food, restroom, merch
+  estimatedWaitMin Int      @default(0)
+  distanceMeters   Int      @default(0)
+  updatedAt        DateTime @default(now())
+
+  venue            Venue    @relation(fields: [venueId], references: [id])
+}
+
+model Alert {
+  id          String   @id @default(uuid())
+  venueId     String
+  severity    String   // info, actionable, critical
+  title       String
+  message     String
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  
+  venue       Venue    @relation(fields: [venueId], references: [id])
+}

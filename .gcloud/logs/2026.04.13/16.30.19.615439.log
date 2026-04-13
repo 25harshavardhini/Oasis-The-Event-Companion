@@ -1,0 +1,198 @@
+2026-04-13 16:30:19,897 DEBUG    root            Loaded Command Group: ['gcloud', 'info']
+2026-04-13 16:30:19,942 DEBUG    root            Running [gcloud.info] with arguments: [--format: "json"]
+2026-04-13 16:30:20,137 DEBUG    root            On GCE from disk cache: False
+2026-04-13 16:30:21,013 DEBUG    root            Chosen display Format:json
+2026-04-13 16:30:21,014 INFO     root            Display format: "json"
+2026-04-13 16:30:21,154 INFO     ___FILE_ONLY___ {
+  "basic": {
+    "architecture": {
+      "file_name": "x86_64",
+      "id": "x86_64",
+      "name": "x86_64"
+    },
+    "default_ca_certs_file": "C:\\Users\\Harshavardhini\\AppData\\Local\\Google\\Cloud SDK\\google-cloud-sdk\\lib\\third_party\\certifi\\cacert.pem",
+    "locale": [
+      "English_India",
+      "1252"
+    ],
+    "operating_system": {
+      "clean_version": "10.0.19045",
+      "file_name": "windows",
+      "id": "WINDOWS",
+      "name": "Windows",
+      "version": "10.0.19045"
+    },
+    "python_location": "C:\\Users\\Harshavardhini\\AppData\\Local\\Google\\Cloud SDK\\google-cloud-sdk\\platform\\bundledpython\\python.exe",
+    "python_version": "3.13.12 (tags/v3.13.12:1cbe481, Feb  3 2026, 18:22:25) [MSC v.1944 64 bit (AMD64)]",
+    "site_packages": false,
+    "version": "564.0.0"
+  },
+  "config": {
+    "account": null,
+    "active_config_name": "default",
+    "paths": {
+      "active_config_path": "d:\\My projects\\PW--CrowdHandling\\.gcloud\\configurations\\config_default",
+      "global_config_dir": "d:\\My projects\\PW--CrowdHandling\\.gcloud",
+      "installation_properties_path": "C:\\Users\\Harshavardhini\\AppData\\Local\\Google\\Cloud SDK\\google-cloud-sdk\\properties",
+      "sdk_root": "C:\\Users\\Harshavardhini\\AppData\\Local\\Google\\Cloud SDK\\google-cloud-sdk"
+    },
+    "project": null,
+    "properties": {
+      "accessibility": {
+        "screen_reader": {
+          "source": {
+            "name": "PROPERTY_FILE",
+            "value": "property file"
+          },
+          "value": "False"
+        }
+      },
+      "core": {
+        "disable_usage_reporting": {
+          "source": {
+            "name": "PROPERTY_FILE",
+            "value": "property file"
+          },
+          "value": "True"
+        }
+      }
+    },
+    "universe_domain": "googleapis.com"
+  },
+  "env_proxy": {
+    "address": "127.0.0.1",
+    "password": null,
+    "port": 9,
+    "type": "http",
+    "username": null
+  },
+  "installation": {
+    "additional_repos": [],
+    "components": {
+      "bq": "2.1.31",
+      "core": "2026.04.03",
+      "gcloud-crc32c": "1.0.0",
+      "gsutil": "5.36"
+    },
+    "duplicate_tool_paths": [],
+    "kubectl": [],
+    "on_path": true,
+    "other_tool_paths": [],
+    "path": [
+      "C:\\Users\\Harshavardhini\\AppData\\Local\\Google\\Cloud SDK\\google-cloud-sdk\\bin\\sdk",
+      "C:\\Users\\Harshavardhini\\.sbx-denybin",
+      "C:\\Users\\Harshavardhini\\.codex\\tmp\\arg0\\codex-arg0PlxWGe",
+      "C:\\Program Files\\Python313\\Scripts\\",
+      "C:\\Program Files\\Python313\\",
+      "C:\\Program Files\\Common Files\\Oracle\\Java\\javapath",
+      "C:\\WINDOWS\\system32",
+      "C:\\WINDOWS",
+      "C:\\WINDOWS\\System32\\Wbem",
+      "C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\",
+      "C:\\WINDOWS\\System32\\OpenSSH\\",
+      "C:\\MinGW\\bin",
+      "C:\\MinGW",
+      "C:\\Program Files (x86)\\Windows Kits\\10\\Windows Performance Toolkit\\",
+      "C:\\Program Files\\dotnet\\",
+      "C:\\Program Files\\Git\\cmd",
+      "C:\\Users\\Harshavardhini\\AppData\\Local\\Programs\\Python\\Python312\\Scripts",
+      "C:\\Program Files\\MySQL\\MySQL Server 8.0\\bin",
+      "C:\\Program Files\\Java\\jdk-24\\bin",
+      "%NVM_HOME%",
+      "%NVM_SYMLINK%",
+      "C:\\Program Files\\Docker\\Docker\\resources\\bin",
+      "C:\\Program Files\\MySQL\\MySQL Server 8.0\\bin",
+      "C:\\Users\\Harshavardhini\\AppData\\Local\\Programs\\Microsoft VS Code\\bin",
+      "C:\\Users\\Harshavardhini\\AppData\\Roaming\\npm",
+      "C:\\Users\\Harshavardhini\\AppData\\Local\\nvm",
+      "C:\\nvm4w\\nodejs",
+      "C:\\Program Files\\JetBrains\\IntelliJ IDEA Community Edition 2025.2.3\\bin",
+      "C:\\Users\\Harshavardhini\\AppData\\Local\\Programs\\Ollama",
+      "C:\\Users\\Harshavardhini\\AppData\\Local\\Programs\\Antigravity\\bin",
+      "C:\\Users\\Harshavardhini\\AppData\\Local\\Google\\Cloud SDK\\google-cloud-sdk\\bin",
+      "c:\\Users\\Harshavardhini\\.antigravity\\extensions\\openai.chatgpt-26.409.20454-win32-x64\\bin\\windows-x86_64"
+    ],
+    "python_path": [
+      "C:\\Users\\Harshavardhini\\AppData\\Local\\Google\\Cloud SDK\\google-cloud-sdk\\lib\\third_party",
+      "C:\\Users\\Harshavardhini\\AppData\\Local\\Google\\Cloud SDK\\google-cloud-sdk\\lib",
+      "C:\\Users\\Harshavardhini\\AppData\\Local\\Google\\Cloud SDK\\google-cloud-sdk\\platform\\bundledpython\\python313.zip",
+      "C:\\Users\\Harshavardhini\\AppData\\Local\\Google\\Cloud SDK\\google-cloud-sdk\\platform\\bundledpython\\DLLs",
+      "C:\\Users\\Harshavardhini\\AppData\\Local\\Google\\Cloud SDK\\google-cloud-sdk\\platform\\bundledpython\\Lib",
+      "C:\\Users\\Harshavardhini\\AppData\\Local\\Google\\Cloud SDK\\google-cloud-sdk\\platform\\bundledpython"
+    ],
+    "release_channel": "rapid",
+    "repo_url": "https://dl.google.com/dl/cloudsdk/channels/rapid/components-2.json",
+    "sdk_root": "C:\\Users\\Harshavardhini\\AppData\\Local\\Google\\Cloud SDK\\google-cloud-sdk"
+  },
+  "logs": {
+    "last_log": "d:\\My projects\\PW--CrowdHandling\\.gcloud\\logs\\2026.04.13\\16.29.41.476252.log",
+    "last_logs": [
+      "d:\\My projects\\PW--CrowdHandling\\.gcloud\\logs\\2026.04.13\\16.29.41.476252.log",
+      "d:\\My projects\\PW--CrowdHandling\\.gcloud\\logs\\2026.04.13\\16.29.41.458312.log",
+      "d:\\My projects\\PW--CrowdHandling\\.gcloud\\logs\\2026.04.13\\16.29.41.403767.log"
+    ],
+    "logs_dir": "d:\\My projects\\PW--CrowdHandling\\.gcloud\\logs"
+  },
+  "tools": {
+    "git_version": "git version 2.49.0.windows.1",
+    "ssh_version": "OpenSSH_for_Windows_9.5p1, LibreSSL 3.8.2\r"
+  }
+}
+2026-04-13 16:30:21,155 INFO     ___FILE_ONLY___ 
+
+2026-04-13 16:30:21,160 DEBUG    root            Checking for updates...
+2026-04-13 16:30:24,120 DEBUG    root            Failed to perform update check.
+Traceback (most recent call last):
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\gcloud_main.py", line 59, in UpdateCheck
+    update_manager.UpdateManager.PerformUpdateCheck(command_path=command_path)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\updater\update_manager.py", line 315, in PerformUpdateCheck
+    manager._PerformUpdateCheck(command_path, force=force)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\updater\update_manager.py", line 732, in _PerformUpdateCheck
+    (_, diff) = self._GetStateAndDiff(
+                ~~~~~~~~~~~~~~~~~~~~~^
+        command_path=installers.UPDATE_MANAGER_COMMAND_PATH)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\updater\update_manager.py", line 686, in _GetStateAndDiff
+    latest_snapshot = self._GetLatestSnapshot(version=version,
+                                              command_path=command_path)
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\updater\update_manager.py", line 669, in _GetLatestSnapshot
+    return snapshots.ComponentSnapshot.FromURLs(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        *effective_url.split(','), command_path=command_path)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\updater\snapshots.py", line 173, in FromURLs
+    (ComponentSnapshot._DictFromURL(
+     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        url, command_path, is_extra_repo=(url != first)),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\updater\snapshots.py", line 197, in _DictFromURL
+    response = installers.MakeRequest(url, command_path)
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\updater\installers.py", line 113, in MakeRequest
+    transport.MakeUserAgentString(command_path)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\transport.py", line 639, in MakeUserAgentString
+    architecture = GetAndCacheArchitecture(user_platform)
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\transport.py", line 604, in GetAndCacheArchitecture
+    active_config_store = config.GetConfigStore()
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\config.py", line 283, in GetConfigStore
+    return _GetSqliteStore(config_name)
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\config.py", line 578, in _GetSqliteStore
+    config_store = SqliteConfigStore(sqlite_config_file, config_name)
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\config.py", line 337, in __init__
+    self._Execute(
+    ~~~~~~~~~~~~~^
+        'CREATE TABLE IF NOT EXISTS config '
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        '(config_attr TEXT PRIMARY KEY, value BLOB)'
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\config.py", line 344, in _Execute
+    return cur.Execute(*args)
+           ~~~~~~~~~~~^^^^^^^
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\config.py", line 264, in Execute
+    return self._cursor.execute(*args)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^
+sqlite3.OperationalError: disk I/O error

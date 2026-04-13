@@ -1,0 +1,102 @@
+2026-04-13 16:29:41,408 DEBUG    root            Loaded Command Group: ['gcloud', 'auth']
+2026-04-13 16:29:41,418 DEBUG    root            Loaded Command Group: ['gcloud', 'auth', 'list']
+2026-04-13 16:29:41,424 DEBUG    root            Running [gcloud.auth.list] with arguments: [--format: "json"]
+2026-04-13 16:29:42,917 DEBUG    root            disk I/O error
+Traceback (most recent call last):
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\calliope\cli.py", line 957, in Execute
+    resources = calliope_command.Run(cli=self, args=args)
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\calliope\backend.py", line 968, in Run
+    resources = command_instance.Run(args)
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\surface\auth\list.py", line 79, in Run
+    account_info_list = c_store.AllAccountsWithUniverseDomains()
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\credentials\store.py", line 311, in AllAccountsWithUniverseDomains
+    store = c_creds.GetCredentialStore()
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\credentials\creds.py", line 918, in GetCredentialStore
+    return _GetSqliteStoreWithCache(
+        store_file, access_token_file, cache_only_rapt
+    )
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\credentials\creds.py", line 1338, in _GetSqliteStoreWithCache
+    credential_store = _GetSqliteStore(sqlite_credential_file)
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\credentials\creds.py", line 1354, in _GetSqliteStore
+    credential_store = SqliteCredentialStore(sqlite_credential_file)
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\credentials\creds.py", line 361, in __init__
+    self._Execute(
+    ~~~~~~~~~~~~~^
+        'CREATE TABLE IF NOT EXISTS "{}" '
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        '(account_id TEXT PRIMARY KEY, value BLOB)'
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        .format(_CREDENTIAL_TABLE_NAME))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\credentials\creds.py", line 371, in _Execute
+    return cur.Execute(*args)
+           ~~~~~~~~~~~^^^^^^^
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\credentials\creds.py", line 353, in Execute
+    return self._cursor.execute(*args)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^
+sqlite3.OperationalError: disk I/O error
+2026-04-13 16:29:43,067 ERROR    ___FILE_ONLY___ BEGIN CRASH STACKTRACE
+Traceback (most recent call last):
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\command_lib\crash_handling.py", line 216, in Wrapper
+    target_function(*args, **kwargs)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\gcloud_main.py", line 207, in main
+    gcloud_cli.Execute()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\calliope\cli.py", line 986, in Execute
+    self._HandleAllErrors(exc, command_path_string, specified_arg_names)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\calliope\cli.py", line 1030, in _HandleAllErrors
+    exceptions.HandleError(exc, command_path_string, self.__known_error_handler)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\calliope\exceptions.py", line 588, in HandleError
+    core_exceptions.reraise(exc)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\exceptions.py", line 146, in reraise
+    six.reraise(type(exc_value), exc_value, tb)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\third_party\six\__init__.py", line 719, in reraise
+    raise value
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\calliope\cli.py", line 957, in Execute
+    resources = calliope_command.Run(cli=self, args=args)
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\calliope\backend.py", line 968, in Run
+    resources = command_instance.Run(args)
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\surface\auth\list.py", line 79, in Run
+    account_info_list = c_store.AllAccountsWithUniverseDomains()
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\credentials\store.py", line 311, in AllAccountsWithUniverseDomains
+    store = c_creds.GetCredentialStore()
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\credentials\creds.py", line 918, in GetCredentialStore
+    return _GetSqliteStoreWithCache(
+        store_file, access_token_file, cache_only_rapt
+    )
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\credentials\creds.py", line 1338, in _GetSqliteStoreWithCache
+    credential_store = _GetSqliteStore(sqlite_credential_file)
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\credentials\creds.py", line 1354, in _GetSqliteStore
+    credential_store = SqliteCredentialStore(sqlite_credential_file)
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\credentials\creds.py", line 361, in __init__
+    self._Execute(
+    ~~~~~~~~~~~~~^
+        'CREATE TABLE IF NOT EXISTS "{}" '
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        '(account_id TEXT PRIMARY KEY, value BLOB)'
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        .format(_CREDENTIAL_TABLE_NAME))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\credentials\creds.py", line 371, in _Execute
+    return cur.Execute(*args)
+           ~~~~~~~~~~~^^^^^^^
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\credentials\creds.py", line 353, in Execute
+    return self._cursor.execute(*args)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^
+sqlite3.OperationalError: disk I/O error
+2026-04-13 16:29:43,285 ERROR    root            gcloud crashed (OperationalError): disk I/O error
+2026-04-13 16:29:43,286 INFO     ___FILE_ONLY___ 
+If you would like to report this issue, please run the following command:
+
+2026-04-13 16:29:43,286 INFO     ___FILE_ONLY___   gcloud feedback
+
+2026-04-13 16:29:43,287 INFO     ___FILE_ONLY___ 
+To check gcloud for common problems, please run the following command:
+
+2026-04-13 16:29:43,287 INFO     ___FILE_ONLY___   gcloud info --run-diagnostics
+

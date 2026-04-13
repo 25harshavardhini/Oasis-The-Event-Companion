@@ -1,0 +1,21 @@
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -f
+      - Dockerfile
+      - --build-arg
+      - NEXT_PUBLIC_API_URL=${_NEXT_PUBLIC_API_URL}
+      - -t
+      - ${_IMAGE}
+      - .
+
+images:
+  - ${_IMAGE}
+
+substitutions:
+  _IMAGE: us-central1-docker.pkg.dev/example-project/oasis-cloud-run/oasis-event-companion:latest
+  _NEXT_PUBLIC_API_URL: http://localhost:8080
+
+options:
+  logging: CLOUD_LOGGING_ONLY

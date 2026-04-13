@@ -1,0 +1,74 @@
+2026-04-13 16:29:41,482 DEBUG    root            Loaded Command Group: ['gcloud', 'config']
+2026-04-13 16:29:41,598 DEBUG    root            Loaded Command Group: ['gcloud', 'config', 'list']
+2026-04-13 16:29:41,602 DEBUG    root            Running [gcloud.config.list] with arguments: [--format: "json"]
+2026-04-13 16:29:41,607 DEBUG    root            Failed to read GCE cache file: [WinError 2] The system cannot find the file specified: 'd:\\My projects\\PW--CrowdHandling\\.gcloud\\gce'
+2026-04-13 16:29:41,901 DEBUG    root            Failed to check metadata server: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-04-13 16:29:41,901 DEBUG    root            On GCE from server: False
+2026-04-13 16:29:41,910 DEBUG    root            Chosen display Format:config json
+2026-04-13 16:29:41,913 INFO     root            Display format: "config json"
+2026-04-13 16:29:42,151 INFO     ___FILE_ONLY___ {
+  "accessibility": {
+    "screen_reader": "False"
+  },
+  "core": {
+    "disable_usage_reporting": "True"
+  }
+}
+2026-04-13 16:29:42,151 INFO     ___FILE_ONLY___ 
+
+2026-04-13 16:29:42,279 DEBUG    root            Checking for updates...
+2026-04-13 16:29:43,725 DEBUG    root            Failed to perform update check.
+Traceback (most recent call last):
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\gcloud_main.py", line 59, in UpdateCheck
+    update_manager.UpdateManager.PerformUpdateCheck(command_path=command_path)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\updater\update_manager.py", line 315, in PerformUpdateCheck
+    manager._PerformUpdateCheck(command_path, force=force)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\updater\update_manager.py", line 732, in _PerformUpdateCheck
+    (_, diff) = self._GetStateAndDiff(
+                ~~~~~~~~~~~~~~~~~~~~~^
+        command_path=installers.UPDATE_MANAGER_COMMAND_PATH)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\updater\update_manager.py", line 686, in _GetStateAndDiff
+    latest_snapshot = self._GetLatestSnapshot(version=version,
+                                              command_path=command_path)
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\updater\update_manager.py", line 669, in _GetLatestSnapshot
+    return snapshots.ComponentSnapshot.FromURLs(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        *effective_url.split(','), command_path=command_path)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\updater\snapshots.py", line 173, in FromURLs
+    (ComponentSnapshot._DictFromURL(
+     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        url, command_path, is_extra_repo=(url != first)),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\updater\snapshots.py", line 197, in _DictFromURL
+    response = installers.MakeRequest(url, command_path)
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\updater\installers.py", line 113, in MakeRequest
+    transport.MakeUserAgentString(command_path)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\transport.py", line 639, in MakeUserAgentString
+    architecture = GetAndCacheArchitecture(user_platform)
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\transport.py", line 604, in GetAndCacheArchitecture
+    active_config_store = config.GetConfigStore()
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\config.py", line 283, in GetConfigStore
+    return _GetSqliteStore(config_name)
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\config.py", line 578, in _GetSqliteStore
+    config_store = SqliteConfigStore(sqlite_config_file, config_name)
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\config.py", line 337, in __init__
+    self._Execute(
+    ~~~~~~~~~~~~~^
+        'CREATE TABLE IF NOT EXISTS config '
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        '(config_attr TEXT PRIMARY KEY, value BLOB)'
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\config.py", line 344, in _Execute
+    return cur.Execute(*args)
+           ~~~~~~~~~~~^^^^^^^
+  File "C:\Users\Harshavardhini\AppData\Local\Google\Cloud SDK\google-cloud-sdk\lib\googlecloudsdk\core\config.py", line 264, in Execute
+    return self._cursor.execute(*args)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^
+sqlite3.OperationalError: disk I/O error
