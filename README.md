@@ -4,13 +4,6 @@
 
 Oasis Event Companion is a premium, AI-enabled venue intelligence platform designed to eliminate crowd friction at large-scale physical events. By combining real-time crowd sensing, predictive queue intelligence, and grounded AI assistance, Oasis helps attendees navigate stadiums, arenas, and festivals with zero stress.
 
-## 🚀 Live Demo
-
-- **Main Dashboard (Frontend):** [https://oasis-event-companion-840808327754.asia-south1.run.app](https://oasis-event-companion-840808327754.asia-south1.run.app)
-- **API Endpoint (Backend):** [https://oasis-backend-840808327754.asia-south1.run.app](https://oasis-backend-840808327754.asia-south1.run.app)
-
----
-
 ## ✨ Key Features
 
 ### 🗺️ Live Navigation Engine
